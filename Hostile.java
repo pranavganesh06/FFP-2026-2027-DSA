@@ -51,4 +51,18 @@ public class Hostile{
   public String getName(){
     return name;
   }
+
+  public int getDR() {
+    return dr;
+  }
+
+  public int getDT() {
+    return dt;
+  }
+
+  public void takeDamage(int damage) {
+      if (damage > 0) {
+          health = Math.max(0, health - damage);
+      }
+  }
 }
