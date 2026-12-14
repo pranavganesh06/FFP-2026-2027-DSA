@@ -1,3 +1,4 @@
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -49,4 +50,40 @@ public class Encounter{
            this.playerActing = playerActing;
        }
     }
+    /**
+     * Constructs an encounter with optional combat,
+     * narrative, decisions, and additional components.
+     *
+     * @param player current player
+     * @param hostile enemy, or null for noncombat encounters
+     * @param encounterText description of the encounter
+     * @param components nested encounters
+     * @param decisionAtStart whether the player chooses a component
+     */
+
+    public Encounter(Player player, Hostile hostile,
+                     String encounterText,
+                     ArrayList<Encounter> components,
+                     boolean decisionAtStart){
+        this.player = player;
+        this.hostile = hostile;
+        this.encounterText = encounterText;
+        this.decisionAtStart = decisionAtStart;
+
+        if (components == null){
+            this.components = new ArrayList<>();
+        } else {
+            this.components = new ArrayList<>(components);
+        }
+
+        rewards = new ArrayList<>();
+        reactionStack = new ArrayDeque<>();
+
+
+        completed = false;
+        rewardsGiven = false;
+    }
+    /**
+     * Starts the encounter using console input
+     */
 }
