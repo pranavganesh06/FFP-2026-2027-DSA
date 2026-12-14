@@ -1,7 +1,7 @@
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.Stack;
 import java.util.Scanner;
 
 
@@ -16,7 +16,7 @@ public class Encounter{
     private Player player;
     private Hostile hostile;
     private ArrayList<Item> rewards;
-    private Deque<StackedAction> reactionStack;
+    private Stack<stackedAction> actionStack;
 
     private String encounterText;
     private ArrayList<Encounter> components;
@@ -83,7 +83,7 @@ public class Encounter{
         }
 
         rewards = new ArrayList<>();
-        reactionStack = new ArrayDeque<>();
+        actionStack = new Stack<>();
 
 
         completed = false;
