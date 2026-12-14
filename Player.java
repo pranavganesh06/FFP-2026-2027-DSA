@@ -205,7 +205,7 @@ public class Player {
      * @param dtBoost change in DT
      * @param healthBoost change in health
      */
-    void modifyStats(int drBoost, int dtBoost, int healthBoost) {
+    public void modifyStats(int drBoost, int dtBoost, int healthBoost) {
         dr += drBoost;
         dt += dtBoost;
         health = Math.max(0, health + healthBoost);
