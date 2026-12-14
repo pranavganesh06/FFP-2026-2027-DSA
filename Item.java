@@ -65,12 +65,7 @@ class Item {
    * @return true if the tag is present
    */ 
   public boolean hasTag(Integer tag) {
-    for (int i = 0; i < tags.size(); i++) {
-      if(tags.get(i) == tag) {
-        return true;
-      }
-    }
-    return false;
+    return tags.contains(tag);
   }
 
   /**
