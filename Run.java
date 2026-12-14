@@ -32,5 +32,16 @@ class run{
     encounters.get(forcedRoll).startEncounter();
   }
 
-  //INCOMPLETE
+  public void completeEncounter() {
+    score++;
+    loadNextEncounter();
+  }
+
+  public int getScore() {
+    return score;
+  }
+
+  public boolean isRunOver() {
+    return !(player.isAlive());
+  }
 }
