@@ -83,7 +83,7 @@ class Action {
      */
     public boolean hasTag(Integer tag) {
       for (int i = 0; i < tags.size(); i++) {
-        if(list.get(i) == tag) {
+        if(tags.get(i) == tag) {
           return true;
         }
       }
@@ -98,10 +98,10 @@ class Action {
      */
     public void execute(Player player, Hostile hostile, boolean playerActing){
       if(playerActing) {
-        hostile.takeDamage((int) (damage - (hostile.getDT() - armorSlip)) * ((double) (100 - (hostile.getDR() - armorPierce)) / 100));
+        hostile.takeDamage((int) ((damage - (hostile.getDT() - armorSlip)) * ((double) (100 - (hostile.getDR() - armorPierce)) / 100)));
         player.heal(healing);
       } else {
-        player.takeDamage((int) (damage - (player.getDT() - armorSlip)) * ((double) (100 - (player.getDR() - armorPierce)) / 100));
+        player.takeDamage((int) ((damage - (player.getDT() - armorSlip)) * ((double) (100 - (player.getDR() - armorPierce)) / 100)));
       }
     }
 }
