@@ -96,7 +96,7 @@ class Action {
         hostile.takeDamage((int) ((damage - (Math.max(0, hostile.getDT() - armorSlip))) * ((double) (100 - (Math.max(0, hostile.getDR() - armorPierce))) / 100)));
         player.heal(healing);
       } else {
-        player.takeDamage((int) ((damage - (Math.max(0, player.getDT() - armorSlip))) * ((double) (100 - (Math.max(player.getDR() - armorPierce))) / 100)));
+        player.takeDamage((int) ((damage - (Math.max(0, player.getDT() - armorSlip))) * ((double) (100 - (Math.max(0, player.getDR() - armorPierce))) / 100)));
       }
     }
 }
