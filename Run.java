@@ -1,0 +1,36 @@
+import java.util.ArrayList;
+import java.util.Random;
+class run{
+  private Player player;
+  private Encounter currentEncounter;
+  private ArrayList<Encounter> encounters;
+  private int score;
+
+  private static final Random RNG = new Random();
+
+  public Run() {
+    this.player = new Player();
+    this.Encounter = null;
+    this.score = 0;
+    this.encounters = null;
+  }
+
+  public void startRun() {
+    initializeEncounters();
+  }
+
+  public void initializeEncounters() {
+    //ADD ENCOUNTER LIST
+    encounters = null;
+  }
+
+  public void loadNextEncounter() {
+    encounters.get(RNG.nextInt(actions.size())).startEncounter();
+  }
+
+  public void loadNextEncounter(int forcedRoll) {
+    encounters.get(forcedRoll).startEncounter();
+  }
+
+  //INCOMPLETE
+}
