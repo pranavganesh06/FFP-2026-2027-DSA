@@ -1,5 +1,6 @@
+import java.util.ArrayList;  
 class Action {
-    import java.util.ArrayList;  
+
     private String name;
     private int commitmentScore;
     private int windowOfOpportunity;
