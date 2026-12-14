@@ -16,6 +16,7 @@ class Item {
    * @param name name of the item
    * @param drBoost the damage resistance boost granted by the item
    * @param dtBoost the damage threshhold boost granted by the item
+   * @param healthBoost the increase in health on application granted by the item
    * @param grantedAction the action provided by the item
    * @param tags the active integer tags present for the item
    */
