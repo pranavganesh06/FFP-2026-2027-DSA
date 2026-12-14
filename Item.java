@@ -25,7 +25,7 @@ class Item {
     this.dtBoost = dtBoost;
     this.healthBoost = healthBoost;
     this.grantedAction = grantedAction;
-    this.tags = tags
+    this.tags = tags;
   }
 
   /**
@@ -66,7 +66,7 @@ class Item {
    */ 
   public boolean hasTag(Integer tag) {
     for (int i = 0; i < tags.size(); i++) {
-      if(list.get(i) == tag) {
+      if(tags.get(i) == tag) {
         return true;
       }
     }
@@ -78,7 +78,6 @@ class Item {
    * @param player player to be provided the effects and action
    */ 
   public void applyEffect(Player player) {
-    player.addAction(grantedAction);
     player.modifyStats(drBoost, dtBoost, healthBoost);
   }
 
@@ -87,7 +86,6 @@ class Item {
    * @param player player to have the effects of the item removed
    */ 
   public void removeEffect(Player player) {
-    player.removeAction(grantedAction);
     player.modifyStats((0 - drBoost), (0 - dtBoost), (0 - healthBoost));
   }
 }
