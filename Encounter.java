@@ -26,7 +26,7 @@ public class Encounter{
     private boolean rewardsGiven;
     private boolean playerTurn = true;
 
-    private Scanner input;
+    private static final Scanner input = new Scanner(system.in);
 
     /**
      * Represents an action stored on the reaction stack
@@ -49,6 +49,12 @@ public class Encounter{
            this.action = action;
            this.playerActing = playerActing;
        }
+       public action getAction() {
+           return action;
+       }
+        public boolean isPlayerActing() {
+            return playerActing;
+        }
     }
     /**
      * Constructs an encounter with optional combat,
@@ -83,7 +89,26 @@ public class Encounter{
         completed = false;
         rewardsGiven = false;
     }
+    
+    public int getUserInput() {
+        while(true) {
+            try {
+                return Integer.parseInt(input.nextLine().trim());
+            } catch(NumberFormatException e) {
+                System.out.println("Enter a valid number.");
+            }
+        }
+    }
     /**
-     * Starts the encounter using console input
+     * Starts the encounter
      */
+    public void startEncounter() {
+        System.out.println(encounterText);
+        if (decisionAtStart) {
+            components.get(input.nextInt()).startEncounter();
+        }
+        while (hostile.isAlive()) {
+            //incomplete
+        }
+    }
 }
