@@ -119,4 +119,193 @@ public class Encounter{
                player.isAlive()) {
                processTurn();
         }
+        
     }
+
+    /**
+    * Checks whether a reaction satisfies the commitment limit.
+    * @param reaction action while being checked.
+    * @param limit maximum allowed commitment score.
+    * @return true if the reaction is valid.
+    */
+
+    public boolean isValidReaction(Action reaction, int limit){
+        return reaction != null &&
+            reaction.getCommitmentScore() <= limit;
+    }
+
+    /**
+    * Pushes an action onto the action stack
+    * @param action action being performed
+    * @param playerActing whether the player performed it. 
+    */
+
+    public void pushAction(Action action, boolean playerActing) {
+        if (action == null) {
+            throw new IllegalArgumentException("Cannot stack a null action.");
+        }
+        actionStack.push(new StackedAction(action, playerActing));
+
+        if (actionStack.peek().getAction().getWindowOfOpportunity() == 0) {
+            resolveStack();
+        }
+    }
+
+    /**
+    * Resolves the action stack last in, first out order.
+    */
+
+    public void resolveStack() {
+        while (!actionStack.isEmpty()) {
+            StackedAction stacked = actionStack.pop();
+
+            stacked.getAction().execute(
+                player,
+                hostile,
+                stacked.isPlayerActing()
+            );
+        }
+    }
+
+    /**
+    * Processes the initial action and subsequent reactions.
+    */
+
+    public void processTurn() {
+        if (hostile == null ||
+            !hostile.isAlive() ||
+            !player.isAlive()) {
+            return;
+        }
+
+        System.out.println("Player HP: " + player.getHealth());
+        System.out.println(hostile.getName() + " HP: " + hostile.getHealth());
+
+        boolean playerActing = playerTurn;
+
+        Action lastPlayer = null;
+        Action lastHostile = null;
+        Action initialAction;
+
+        if (playerActing) {
+            initialAction = selectPlayerAction(Integer.MAX_VALUE);
+            lastPlayer = initialAction;
+        } else {
+            initialAction = hostile.selectAction();
+            lastHostile = initialAction;
+        }
+
+        pushAction(initialAction, playerActing);
+
+        int limit = initialAction.getWindowOfOpportunity();
+
+        while (!actionStack.isEmpty()) {
+            playerActing = !playerActing;
+
+            Action reaction;
+
+            if (playerActing) {
+                reaction = selectPlayerAction(limit);
+                lastPlayer = reaction;
+            } else {
+                reaction = hostile.selectReaction(limit);
+                lastHostile = reaction;
+            }
+
+            pushAction(reaction, playerActing);
+
+            if (actionStack.isEmpty()) {
+                break;
+            }
+
+            limit = Math.min(
+                lastPlayer.getCommitmentScore(),
+                lastHostile.getCommitmentScore()
+            );
+        }
+
+        playerTurn = !playerTurn;
+    }
+
+    /**
+     * Allows the player to select an eligible action.
+     * @param limit maximum allowed commitment score
+     * @return selected action
+     */
+    private Action selectPlayerAction(int limit) {
+        ArrayList<Action> availableActions = new ArrayList<>();
+
+        for (Action action : player.getActions()) {
+            if (isValidReaction(action, limit)) {
+                availableActions.add(action);
+            }
+        }
+
+        if (availableActions.isEmpty()) {
+            throw new IllegalStateException("No eligible actions.");
+        }
+
+        System.out.println("Choose an action:");
+
+        for (int i = 0; i < availableActions.size(); i++) {
+            Action action = availableActions.get(i);
+
+            System.out.println(
+                (i + 1) + ". " + action.getName() +
+                " | Commitment: " + action.getCommitmentScore() +
+                " | Window: " + action.getWindowOfOpportunity()
+            );
+        }
+
+        int choice = getUserInput();
+
+        while (choice < 1 || choice > availableActions.size()) {
+            System.out.println("Invalid choice. Try again.");
+            choice = getUserInput();
+        }
+
+        return availableActions.get(choice - 1);
+    }
+
+    /**
+     * Checks whether the encounter is complete.
+     * @return true if the encounter is completed
+     */
+    public boolean isComplete() {
+        return completed;
+    }
+
+    /**
+     * Returns the encounter's narrative text.
+     * @return encounter text
+     */
+    public String getEncounterText() {
+        return encounterText;
+    }
+
+    /**
+     * Adds an item to the encounter's rewards.
+     * @param item reward being added
+     */
+    public void addReward(Item item) {
+        if (item != null && !completed) {
+            rewards.add(item);
+        }
+    }
+
+    /**
+     * Grants rewards after successful completion.
+     */
+    public void giveRewards() {
+        if (!completed || rewardsGiven) {
+            return;
+        }
+
+        for (Item item : rewards) {
+            player.addItem(item);
+            System.out.println("Received: " + item.getName());
+        }
+
+        rewardsGiven = true;
+    }
+}
