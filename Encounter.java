@@ -1,6 +1,4 @@
-import java.lang.reflect.Array;
 import java.util.ArrayList;
-import java.util.ArrayDeque;
 import java.util.Stack;
 import java.util.Scanner;
 
@@ -16,7 +14,7 @@ public class Encounter{
     private Player player;
     private Hostile hostile;
     private ArrayList<Item> rewards;
-    private Stack<stackedAction> actionStack;
+    private Stack<StackedAction> actionStack;
 
     private String encounterText;
     private ArrayList<Encounter> components;
@@ -26,7 +24,7 @@ public class Encounter{
     private boolean rewardsGiven;
     private boolean playerTurn = true;
 
-    private static final Scanner input = new Scanner(system.in);
+    private static final Scanner input = new Scanner(System.in);
 
     /**
      * Represents an action stored on the reaction stack
@@ -45,11 +43,11 @@ public class Encounter{
          * @param playerActing whether player performed it
          */
 
-       public stackedAction(Action action, boolean playerActing){
+       public StackedAction(Action action, boolean playerActing){
            this.action = action;
            this.playerActing = playerActing;
        }
-       public action getAction() {
+       public Action getAction() {
            return action;
        }
         public boolean isPlayerActing() {
@@ -102,13 +100,23 @@ public class Encounter{
     /**
      * Starts the encounter
      */
-    public void startEncounter() {
+    public void startEncounter(){
         System.out.println(encounterText);
-        if (decisionAtStart) {
-            components.get(input.nextInt()).startEncounter();
+
+        if (decisionAtStart && !components.isEmpty()){
+            int choice = getUserInput();
+
+            while (choice < 1 || choice > components.size()) {
+                System.out.println("Invalid choice. Try again.");
+                choice = getUserInput();
+            }
+
+            components.get(choice - 1).startEncounter();
         }
-        while (hostile.isAlive()) {
-            //incomplete
+
+        while (hostile != null &&
+               hostile.isAlive() && 
+               player.isAlive()) {
+               processTurn();
         }
     }
-}
