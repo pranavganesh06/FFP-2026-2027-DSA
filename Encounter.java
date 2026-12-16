@@ -112,6 +112,8 @@ public class Encounter{
             }
 
             components.get(choice - 1).startEncounter();
+            while !components.get(choice - 1).isCompleted() {
+            }
         }
 
         while (hostile != null &&
@@ -128,7 +130,10 @@ public class Encounter{
             }
 
             components.get(choice - 1).startEncounter();
+            while !components.get(choice - 1).isCompleted() {
+            }
         }
+        completed = true;
         
     }
 
