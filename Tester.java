@@ -60,5 +60,15 @@ public class Tester{
     check(!player.getActions().contains(action),
           "Removing an item's action");
   }
-  
+  /**
+  Tests applying and removing item effects
+  */
+
+  public static void testItemEffects(){
+    Player player = new Player();
+
+    int originalDR = player.getDR();
+    int originalDT = player.getDT();
+    int originalHealth = player.getHealth();
+  }
 }
