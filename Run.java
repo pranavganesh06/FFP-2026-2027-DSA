@@ -33,6 +33,7 @@ class run{
 
   public void completeEncounter() {
     score++;
+    initializeEncounters();
     loadNextEncounter();
   }
 
