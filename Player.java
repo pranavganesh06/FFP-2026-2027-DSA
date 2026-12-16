@@ -28,7 +28,7 @@ public class Player {
         dr = STARTING_DR;
         dt = STARTING_DT;
 
-        inventory = new ArrayList<>();
+        inventory = new ArrayList<>(new Item("Goblin-beating baseball bat", 0, 0, 0, new Action("Swing", 2, 1, 3, 10, 1, 0, null), null));
         actions = new ArrayList<>();
         tags = new ArrayList<>();
     }
