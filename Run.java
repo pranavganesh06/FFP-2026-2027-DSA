@@ -24,7 +24,7 @@ class run{
   }
 
   public void loadNextEncounter() {
-    encounters.get(RNG.nextInt(actions.size())).startEncounter();
+    encounters.get(RNG.nextInt(actions.size()).startEncounter());
   }
 
   public void loadNextEncounter(int forcedRoll) {
