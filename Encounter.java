@@ -1,15 +1,13 @@
 import java.util.ArrayList;
 import java.util.Stack;
 import java.util.Scanner;
-
+import java.util.List;
 
 /**
  * Represents an encounter containing combat, narrative,
  * decisions, rewards, and nested encounters.
  */
-
-public class Encounter{
-
+public class Encounter {
 
     private Player player;
     private Hostile hostile;
@@ -28,32 +26,40 @@ public class Encounter{
 
     /**
      * Represents an action stored on the reaction stack
-     * and identifies who performed the action
+     * and identifies who performed the action.
      */
-
-    private static class StackedAction{
-
+    private static class StackedAction {
 
         private Action action;
         private boolean playerActing;
 
         /**
-         * Constructs a stacked action
-         * @param action action is stored on the stack
-         * @param playerActing whether player performed it
+         * Constructs a stacked action.
+         * @param action action stored on the stack
+         * @param playerActing whether the player performed it
          */
+        public StackedAction(Action action, boolean playerActing) {
+            this.action = action;
+            this.playerActing = playerActing;
+        }
 
-       public StackedAction(Action action, boolean playerActing){
-           this.action = action;
-           this.playerActing = playerActing;
-       }
-       public Action getAction() {
-           return action;
-       }
+        /**
+         * Returns the stored action.
+         * @return stored action
+         */
+        public Action getAction() {
+            return action;
+        }
+
+        /**
+         * Checks whether the player performed the action.
+         * @return true if the player performed it
+         */
         public boolean isPlayerActing() {
             return playerActing;
         }
     }
+
     /**
      * Constructs an encounter with optional combat,
      * narrative, decisions, and additional components.
@@ -62,19 +68,20 @@ public class Encounter{
      * @param hostile enemy, or null for noncombat encounters
      * @param encounterText description of the encounter
      * @param components nested encounters
-     * @param decisionAtStart whether the player chooses a component
+     * @param decisionAtStart whether the player chooses
+     * a component before combat
      */
-
     public Encounter(Player player, Hostile hostile,
                      String encounterText,
                      ArrayList<Encounter> components,
-                     boolean decisionAtStart){
+                     boolean decisionAtStart) {
+
         this.player = player;
         this.hostile = hostile;
         this.encounterText = encounterText;
         this.decisionAtStart = decisionAtStart;
 
-        if (components == null){
+        if (components == null) {
             this.components = new ArrayList<>();
         } else {
             this.components = new ArrayList<>(components);
@@ -83,114 +90,158 @@ public class Encounter{
         rewards = new ArrayList<>();
         actionStack = new Stack<>();
 
-
         completed = false;
         rewardsGiven = false;
     }
-    
+
+    /**
+     * Receives an integer input from the player.
+     * @return the player's input
+     */
     public int getUserInput() {
-        while(true) {
+        while (true) {
             try {
                 return Integer.parseInt(input.nextLine().trim());
-            } catch(NumberFormatException e) {
+            } catch (NumberFormatException e) {
                 System.out.println("Enter a valid number.");
             }
         }
     }
+
     /**
-     * Starts the encounter
+     * Starts the encounter and processes its decisions,
+     * combat, components, and rewards.
      */
-    public void startEncounter(){
+    public void startEncounter() {
+        if (completed || !player.isAlive()) {
+            return;
+        }
+
         System.out.println(encounterText);
 
-        if (decisionAtStart && !components.isEmpty()){
-            int choice = getUserInput();
-
-            while (choice < 1 || choice > components.size()) {
-                System.out.println("Invalid choice. Try again.");
-                choice = getUserInput();
-            }
-
-            components.get(choice - 1).startEncounter();
+        if (decisionAtStart && !components.isEmpty()) {
+            selectComponent().startEncounter();
         }
 
         while (hostile != null &&
-               hostile.isAlive() && 
-               player.isAlive()) {
-               processTurn();
+                hostile.isAlive() &&
+                player.isAlive()) {
+            processTurn();
         }
-        if (!decisionAtStart && !components.isEmpty()){
-            int choice = getUserInput();
 
-            while (choice < 1 || choice > components.size()) {
-                System.out.println("Invalid choice. Try again.");
-                choice = getUserInput();
-            }
-
-            components.get(choice - 1).startEncounter();
+        if (!player.isAlive()) {
+            return;
         }
-        completed = true;
-        
+
+        if (!decisionAtStart && !components.isEmpty()) {
+            selectComponent().startEncounter();
+        }
+
+        if (player.isAlive()) {
+            completed = true;
+            giveRewards();
+        }
     }
 
     /**
-    * Checks whether a reaction satisfies the commitment limit.
-    * @param reaction action while being checked.
-    * @param limit maximum allowed commitment score.
-    * @return true if the reaction is valid.
-    */
+     * Allows the player to select an encounter component.
+     * @return selected encounter component
+     */
+    private Encounter selectComponent() {
+        if (components.size() == 1) {
+            return components.get(0);
+        }
 
-    public boolean isValidReaction(Action reaction, int limit){
+        System.out.println("Choose a path:");
+
+        for (int i = 0; i < components.size(); i++) {
+            System.out.println(
+                    (i + 1) + ". " +
+                            components.get(i).getEncounterText()
+            );
+        }
+
+        int choice = getUserInput();
+
+        while (choice < 1 || choice > components.size()) {
+            System.out.println("Invalid choice. Try again.");
+            choice = getUserInput();
+        }
+
+        return components.get(choice - 1);
+    }
+
+    /**
+     * Checks whether a reaction satisfies the commitment limit.
+     * @param reaction action being checked
+     * @param limit maximum allowed commitment score
+     * @return true if the reaction is valid
+     */
+    public boolean isValidReaction(Action reaction, int limit) {
         return reaction != null &&
-            reaction.getCommitmentScore() <= limit;
+                reaction.getCommitmentScore() <= limit;
     }
 
     /**
-    * Pushes an action onto the action stack
-    * @param action action being performed
-    * @param playerActing whether the player performed it. 
-    */
-
+     * Pushes an action onto the action stack.
+     * Resolves the stack when the window of opportunity is zero.
+     * @param action action being performed
+     * @param playerActing whether the player performed it
+     */
     public void pushAction(Action action, boolean playerActing) {
         if (action == null) {
-            throw new IllegalArgumentException("Cannot stack a null action.");
+            throw new IllegalArgumentException(
+                    "Cannot stack a null action."
+            );
         }
+
+        System.out.println(
+                (playerActing ? "Player" : hostile.getName()) +
+                        " selects " + action.getName()
+        );
+
         actionStack.push(new StackedAction(action, playerActing));
 
-        if (actionStack.peek().getAction().getWindowOfOpportunity() == 0) {
+        if (actionStack.peek().getAction()
+                .getWindowOfOpportunity() == 0) {
+
+            System.out.println("Resolving action stack...");
             resolveStack();
         }
     }
 
     /**
-    * Resolves the action stack last in, first out order.
-    */
-
+     * Resolves the action stack in last-in, first-out order.
+     */
     public void resolveStack() {
         while (!actionStack.isEmpty()) {
+
             StackedAction stacked = actionStack.pop();
 
             stacked.getAction().execute(
-                player,
-                hostile,
-                stacked.isPlayerActing()
+                    player,
+                    hostile,
+                    stacked.isPlayerActing()
             );
         }
     }
 
     /**
-    * Processes the initial action and subsequent reactions.
-    */
-
+     * Processes the initial action and subsequent reactions.
+     */
     public void processTurn() {
         if (hostile == null ||
-            !hostile.isAlive() ||
-            !player.isAlive()) {
+                !hostile.isAlive() ||
+                !player.isAlive()) {
             return;
         }
 
+        System.out.println();
         System.out.println("Player HP: " + player.getHealth());
-        System.out.println(hostile.getName() + " HP: " + hostile.getHealth());
+
+        System.out.println(
+                hostile.getName() + " HP: " + hostile.getHealth()
+        );
 
         boolean playerActing = playerTurn;
 
@@ -230,8 +281,8 @@ public class Encounter{
             }
 
             limit = Math.min(
-                lastPlayer.getCommitmentScore(),
-                lastHostile.getCommitmentScore()
+                    lastPlayer.getCommitmentScore(),
+                    lastHostile.getCommitmentScore()
             );
         }
 
@@ -244,7 +295,7 @@ public class Encounter{
      * @return selected action
      */
     private Action selectPlayerAction(int limit) {
-        ArrayList<Action> availableActions = new ArrayList<>();
+        List<Action> availableActions = new ArrayList<>();
 
         for (Action action : player.getActions()) {
             if (isValidReaction(action, limit)) {
@@ -253,7 +304,13 @@ public class Encounter{
         }
 
         if (availableActions.isEmpty()) {
-            throw new IllegalStateException("No eligible actions.");
+            throw new IllegalStateException(
+                    "No eligible actions."
+            );
+        }
+
+        if (availableActions.size() == 1) {
+            return availableActions.get(0);
         }
 
         System.out.println("Choose an action:");
@@ -262,9 +319,9 @@ public class Encounter{
             Action action = availableActions.get(i);
 
             System.out.println(
-                (i + 1) + ". " + action.getName() +
-                " | Commitment: " + action.getCommitmentScore() +
-                " | Window: " + action.getWindowOfOpportunity()
+                    (i + 1) + ". " + action.getName() +
+                            " | Commitment: " + action.getCommitmentScore() +
+                            " | Window: " + action.getWindowOfOpportunity()
             );
         }
 
@@ -314,6 +371,7 @@ public class Encounter{
 
         for (Item item : rewards) {
             player.addItem(item);
+
             System.out.println("Received: " + item.getName());
         }
 
