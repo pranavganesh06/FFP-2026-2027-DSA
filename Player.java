@@ -21,8 +21,7 @@ public class Player {
     // Hard-coded player tag identifiers will be defined here.
 
     /**
-     * Initializes the player's statistics, ArrayLists,
-     * and starting equipment.
+     * Initializes the player's statistics and ArrayLists.
      */
     public Player() {
         health = STARTING_HEALTH;
@@ -32,15 +31,6 @@ public class Player {
         inventory = new ArrayList<>();
         actions = new ArrayList<>();
         tags = new ArrayList<>();
-
-        addItem(new Item(
-            "Goblin-beating baseball bat", 0, 0, 0,
-            new Action(
-                "Swing", 2, 1, 3, 10, 1, 0,
-                new ArrayList<>()
-            ),
-            new ArrayList<>()
-        ));
     }
 
     /**
