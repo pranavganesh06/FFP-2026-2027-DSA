@@ -20,8 +20,7 @@ class run{
   }
 
   public void initializeEncounters() {
-    //ADD ENCOUNTER LIST
-    encounters = null;
+    encounters = new ArrayList<>(List.of(new Encounter(player, new Hostile("Little Goblin", 10, 0, 0, new ArrayList<Action>(new Action("Stab the shit out of them", 1, 1, 1, 0, 100, 0, new ArrayList<Integer>())), new ArrayList<Integer>()), "A particularly punkish goblin jumps you in the woods", null, false);
   }
 
   public void loadNextEncounter() {
