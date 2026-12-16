@@ -119,6 +119,16 @@ public class Encounter{
                player.isAlive()) {
                processTurn();
         }
+        if (!decisionAtStart && !components.isEmpty()){
+            int choice = getUserInput();
+
+            while (choice < 1 || choice > components.size()) {
+                System.out.println("Invalid choice. Try again.");
+                choice = getUserInput();
+            }
+
+            components.get(choice - 1).startEncounter();
+        }
         
     }
 
