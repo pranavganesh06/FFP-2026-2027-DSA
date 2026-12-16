@@ -2,9 +2,8 @@ public class Driver {
     public static void main(String[] args) {
       Player player;
       Run run;
-      ArrayList<Encounter> encounters;
-      while true {
-          run = new Run()
+      while (true) {
+          run = new Run();
           player = run.getPlayer();
           while (!run.isRunOver()) {
               run.loadNextEncounter();
