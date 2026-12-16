@@ -44,4 +44,20 @@ class run{
   public boolean isRunOver() {
     return !(player.isAlive());
   }
+  /**
+  * Returns the player participating in the run. 
+  * @return current encounter.
+  */
+
+  public Player getPlayer{
+    return player;
+  }
+
+  /**
+  * Returns the current encounter.
+  * @return current encounter
+  */
+  public Encounter getCurrentEncounter(){
+    return currentEncounter;
+  }
 }
