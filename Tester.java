@@ -29,4 +29,36 @@ public class Tester{
     System.out.println("Tests passed: " + passed);
     System.out.println("Tests failed:" + failed);
   }
+  /**
+  Tests adding and removing inventory items
+  * and their associated actions.
+  */
+
+  public static void testInventory(){
+    Player player = new Player();
+
+    Action action = new Action(
+      "Slash", 2, 2, 10, 0, 0,
+      new ArrayList<>()
+    );
+
+    Item sword = new Item(
+      "Sword", 0, 0, 0,
+      action, new ArrayList<>()
+    );
+
+    player.addItem(sword);
+
+    check(player.hasItem(sword), "Adding an item");
+
+    check(player.getAction().contains(action),
+          "Item grants action");
+
+    player.removeItem(sword);
+
+    check(!player.hasItem(sword), "Removing an item");
+    check(!player.getActions().contains(action),
+          "Removing an item's action");
+  }
+  
 }
